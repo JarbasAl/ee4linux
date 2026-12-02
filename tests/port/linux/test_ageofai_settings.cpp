@@ -222,6 +222,25 @@ int main()
     Check(sProfileAI[AgeOfAI::kDifficultyHard].muster == 1 && sProfileAI[AgeOfAI::kDifficultyHard].outdated_attack == 0,
           "[ai_hard] overrides the hard table, the rest of it follows [ai_base]");
     Check(sProfileAI[AgeOfAI::kDifficultyMedium].wood_drop == sDefaultsAI.wood_drop, "a row the profile leaves out takes its default");
+    // a profile is named, not optional: one that cannot be read is a mistake, so the player is never left on the
+    // classic AI without a line that says why
+    AgeOfAI::Settings sMissing;
+    AgeOfAI::SettingsAI sMissingAI[3];
+    theLines = AgeOfAI::ReadSettings("/nonexistent/profile.ini", sMissing, sMissingAI, true);
+    Check(theLines.size() == 1 && theLines[0].find("cannot be read") != std::string::npos,
+          "a profile that cannot be read tells it, unlike a missing ageofai.ini");
+    Check(sMissing.enabled == 0, "an unread profile leaves the player on the defaults, the classic AI");
+    // Defaults equal upstream's dll/settings/rows.h at 39d8ee4256a4e6b50c1b4d8e3af0c3f00b30fc07 (line in brackets),
+    // except [general] enabled (0 here) and cost_percent (0 here, upstream 100).
+    Check(sMissing.spread_missiles == 1 && sMissing.lead_missiles == 0, "spread_missiles 1 [64], lead_missiles 0 [63]");
+    const AgeOfAI::SettingsAI& theUp = sMissingAI[AgeOfAI::kDifficultyMedium];
+    Check(fabs(theUp.raid_held - 1.5) < 1e-9, "raid_held 150% [240]");
+    Check(theUp.train_queue == 3, "train_queue 3 [363]");
+    Check(theUp.early_requirements == 1, "early_requirements 1 [386]");
+    Check(theUp.min_workforce == 40, "min_workforce 40 [384]");
+    const int theUpCitizens[4] = { 1, 1, 0, 0 };   // "mine_slots, food_pays" [282]
+    Check(!memcmp(&theUp.citizen_plan, theUpCitizens, sizeof theUpCitizens), "citizen_plan mine_slots, food_pays [282]");
+    Check(fabs(theUp.cost_percent) < 1e-9, "cost_percent 0: the project's own decision, upstream has 100 [196]");
     Check(FirstDifference((const unsigned char*)&gSettings, (const unsigned char*)&sShared, false).empty(),
           "reading a profile leaves the shared [general] table as it was");
     for (int d = 0; d < 3; d++)
