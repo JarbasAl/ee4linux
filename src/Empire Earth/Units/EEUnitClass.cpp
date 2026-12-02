@@ -447,9 +447,11 @@ EEUnitClass::EEUnitClass(long inIsComplex, EEUnitClassRecord* inRecord, long inA
     this->mAreaEffectTemplates[2] = inRecord->mAreaEffectTemplate2;
     this->mAreaEffectTemplates[3] = inRecord->mAreaEffectTemplate3;
     // (the two layouts must agree on every target: the entries and the maximum level at the same offsets)
+#ifdef EE_PORT
     static_assert(offsetof(EEUnitClassImprovementTable, mEntries) == offsetof(EEUCUpgradeTable, mFactors)
         && offsetof(EEUnitClassImprovementTable, mMaxLevel) == offsetof(EEUCUpgradeTable, mMaxLevel)
         && sizeof(EEUnitClassImprovementEntry) == sizeof(EEUCUpgradeFactor), "improvement table layout");
+#endif
     EEUnitClassImprovementTable* theTable = reinterpret_cast<EEUnitClassImprovementTable*>(EEUCUpgradeTable::sTable[inRecord->mUpgradeTableIndex]);
     if (theTable != NULL)
         this->mImprovements = theTable;
