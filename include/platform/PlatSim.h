@@ -7,7 +7,11 @@
 #ifndef PLATFORM_PLATSIM_H
 #define PLATFORM_PLATSIM_H
 
+#if defined(_MSC_VER) && _MSC_VER < 1600
+typedef unsigned int uint32_t;   // VC6 has no <stdint.h>
+#else
 #include <stdint.h>
+#endif
 
 #include "lle/LowLevelEngineCore.h"   // LLE_API (needs <windows.h> first)
 

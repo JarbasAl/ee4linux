@@ -39,7 +39,9 @@
 #include "ee/EEUnitSetManager.h"
 #include "ee/EECivPowersManager.h"
 #include "ee/EEUCProjectile.h"
+#ifdef EE_PORT
 #include "../AI Thread/AgeOfAI/AgeOfAI.h"
+#endif
 
 // 0x447338: the height below which a projectile has landed (one .rdata copy per unit: a named const)
 static const float kProjectileLowHeight = 3.0f;
@@ -269,7 +271,9 @@ long EEUCProjectile::EvaluateCondition(EEComplexUnit* inUnit, unsigned long inEv
             if (EEUUGetIsUnitClassTargetable(inUnit, theTarget->GetUnitClass()))
                 inUnit->SetGoal(new EEUGAttackUnit(inUnit, theTarget, false, false), 0, 0);
             theFlag = true;
+#ifdef EE_PORT
             AgeOfAI::Projectiles().mHitUnit++;
+#endif
         }
         break;
     }
@@ -287,7 +291,9 @@ long EEUCProjectile::EvaluateCondition(EEComplexUnit* inUnit, unsigned long inEv
     case kTriggerProjectileHitGround:
         theFlag = this->CheckGroundImpact(inUnit);
         if (theFlag)
+#ifdef EE_PORT
             AgeOfAI::Projectiles().mHitGround++;
+#endif
         break;
     default:
         theResult = EEUnitClass::EvaluateCondition(inUnit, inEvent);

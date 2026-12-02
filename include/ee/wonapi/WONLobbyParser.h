@@ -4,6 +4,13 @@
 #define EE_WONAPI_WONLOBBYPARSER_H
 #include "ee/wonapi/WONLobbyGUI.h"
 #include "ee/wonapi/WONStringCompare.h"
+#if defined(_MSC_VER) && _MSC_VER < 1300
+typedef __int64 EEInt64;            // VC6 has no long long
+typedef unsigned __int64 EEUInt64;
+#else
+typedef long long EEInt64;
+typedef unsigned long long EEUInt64;
+#endif
 namespace WONAPI {
 
 
@@ -52,13 +59,13 @@ public:
     bool ReadValue(int& outValue); //2a53d0
     // Windows' __int64, spelled as the type it is: a 64-bit build's long is 64 bits too, and the two overloads
     // would be the same signature there
-    bool ReadValue(long long &theInt64);
+    bool ReadValue(EEInt64 &theInt64);
 #ifdef EE_PORT_LONG32
     // Wine's __int64 is the target's 64-bit long, which the game's 32-bit long no longer names
-    bool ReadValue(__int64 &theInt64) { long long anInt64; bool aRet = this->ReadValue(anInt64); theInt64 = anInt64; return aRet; }
-    bool ReadValue(unsigned __int64 &theInt64) { long long anInt64; bool aRet = this->ReadValue(anInt64); theInt64 = anInt64; return aRet; }
+    bool ReadValue(__int64 &theInt64) { EEInt64 anInt64; bool aRet = this->ReadValue(anInt64); theInt64 = anInt64; return aRet; }
+    bool ReadValue(unsigned __int64 &theInt64) { EEInt64 anInt64; bool aRet = this->ReadValue(anInt64); theInt64 = anInt64; return aRet; }
 #endif
-    bool ReadValue(unsigned long long &theInt64)  { long long anInt64; bool aRet = this->ReadValue(anInt64); theInt64 = anInt64; return aRet; }
+    bool ReadValue(EEUInt64 &theInt64)  { EEInt64 anInt64; bool aRet = this->ReadValue(anInt64); theInt64 = anInt64; return aRet; }
 #ifndef EE_PORT_LONG32     // a 32-bit long is the int overload
     bool ReadValue(long &theLong) { int anInt; bool aRet = this->ReadValue(anInt); theLong = anInt; return aRet; }
 #endif
@@ -72,11 +79,11 @@ public:
     // Genuine nominal static formatting overloads; call-only original-owned implementations.
     static void ValueToString(const bool&,std::string&); //2a5820
     static void ValueToString(const int&,std::string&); //2a5a70 call-only scalar formatter
-    static void ValueToString(const unsigned long long&,std::string&);
-    static void ValueToString(const long long&,std::string&);
+    static void ValueToString(const EEUInt64&,std::string&);
+    static void ValueToString(const EEInt64&,std::string&);
 #ifdef EE_PORT_LONG32
-    static void ValueToString(const __int64& theInt64,std::string& theStr) { long long anInt64 = theInt64; ValueToString(anInt64, theStr); }
-    static void ValueToString(const unsigned __int64& theInt64,std::string& theStr) { unsigned long long anInt64 = theInt64; ValueToString(anInt64, theStr); }
+    static void ValueToString(const __int64& theInt64,std::string& theStr) { EEInt64 anInt64 = theInt64; ValueToString(anInt64, theStr); }
+    static void ValueToString(const unsigned __int64& theInt64,std::string& theStr) { EEUInt64 anInt64 = theInt64; ValueToString(anInt64, theStr); }
 #endif
     static void ValueToString(const unsigned long&,std::string&);
 #ifndef EE_PORT_LONG32

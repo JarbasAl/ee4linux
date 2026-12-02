@@ -67,19 +67,19 @@ static bool StringParser_ReadInt(StringParser *theParser, IntType &theInt)
 		return false;
 }
 
-bool StringParser::ReadValue(long long &theInt64)
+bool StringParser::ReadValue(EEInt64 &theInt64)
 {
 	return StringParser_ReadInt(this,theInt64);
 }
 
-void StringParser::ValueToString(const unsigned long long &theInt64, std::string &theStr)
+void StringParser::ValueToString(const EEUInt64 &theInt64, std::string &theStr)
 {
 	char aBuf[50];
 	sprintf(aBuf,"%I64u",theInt64);
 	theStr += aBuf;
 }
 
-void StringParser::ValueToString(const long long &theInt64, std::string &theStr)
+void StringParser::ValueToString(const EEInt64 &theInt64, std::string &theStr)
 {
 	char aBuf[50];
 	sprintf(aBuf,"%I64d",theInt64);
