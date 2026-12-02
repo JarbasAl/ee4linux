@@ -290,8 +290,8 @@ long EEUCProjectile::EvaluateCondition(EEComplexUnit* inUnit, unsigned long inEv
         break;
     case kTriggerProjectileHitGround:
         theFlag = this->CheckGroundImpact(inUnit);
-        if (theFlag)
 #ifdef EE_PORT
+        if (theFlag)
             AgeOfAI::Projectiles().mHitGround++;
 #endif
         break;
