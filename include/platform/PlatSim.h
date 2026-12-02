@@ -7,10 +7,15 @@
 #ifndef PLATFORM_PLATSIM_H
 #define PLATFORM_PLATSIM_H
 
+#if defined(_MSC_VER) && _MSC_VER < 1600
+typedef unsigned int uint32_t;   // VC6 has no <stdint.h>
+#else
 #include <stdint.h>
+#endif
 
 #include "lle/LowLevelEngineCore.h"   // LLE_API (needs <windows.h> first)
 
+#ifdef EE_PORT
 extern "C" {
 
 // nonzero in the simulation (set before the game starts):
@@ -35,5 +40,16 @@ LLE_API extern volatile long gPlatSimNoHumanDefeatHits;
 LLE_API extern int gPlatSimPortOffset;
 
 }
+#else
+// The VC6 build has no simulation: every switch is off and its code is dead.
+#define gPlatSimMode 0
+#define gPlatSimRun 0
+#define gPlatSimAfterTick ((void (*)(void))0)
+#define gPlatSimSeedSet 0
+#define gPlatSimSeed 0
+#define gPlatSimNoHumanDefeat 0
+#define gPlatSimPortOffset 0
+static volatile long gPlatSimNoHumanDefeatHits;
+#endif
 
 #endif

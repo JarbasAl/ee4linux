@@ -1,7 +1,9 @@
 // C:\EEX\Empire Earth\AI Thread\EECPResourceManager.cpp (file name inferred: no __FILE__; the class-static key
 // "EECPResourceManager-Data"). A computer player's resource manager: 0x8e702..0x9350f (the key chain first, then two
 // sort predicates, the members in address order, the sort/find_if COMDATs last).
+#ifdef EE_PORT
 #include "AgeOfAI/AgeOfAI.h"
+#endif
 #include <windows.h>
 #include <vector>
 #include <deque>
@@ -986,8 +988,10 @@ EEUnit* EECPResourceManager::FindForestTarget(long inCount, EEComplexUnit* inUni
 EEUnit* EECPResourceManager::FindResourceTarget(long inResource, EEComplexUnit* inUnit, bool inBackwards)
 {
     // an Age of AI player picks the mine nearest to a drop site first (AgeOfAI::FindMine, which falls back on the game's search)
+#ifdef EE_PORT
     if (AgeOfAI::EngineOf(this->mManager->mPlayer->mPlayerID) == AgeOfAI::kEngineAgeOfAI)
         return AgeOfAI::FindMine(this, inResource, inUnit, inBackwards);
+#endif
     return this->FindResourceTargetGame(inResource, inUnit, inBackwards);
 }
 
@@ -1506,18 +1510,24 @@ void EECPResourceManager::Update(unsigned long inTime)
     if (inTime >= this->mNextWantedGatherersTime) {
         if (this->mNextWantedGatherersTime > 0) {
             this->UpdateWantedGatherers();
+#ifdef EE_PORT
             AgeOfAI::EconTargets(this);
+#endif
         }
         this->mNextWantedGatherersTime = inTime + 5000;
     }
     if (inTime >= this->mNextAssignGatherersTime) {
         if (this->mNextAssignGatherersTime > 0)
             {
+#ifdef EE_PORT
                 if (AgeOfAI::EngineOf(thePlayer->mPlayerID) == AgeOfAI::kEngineAgeOfAI)
                     AgeOfAI::SafetyTick(thePlayer, inTime);   // before the assignment
+#endif
                 this->AssignGatherers();
+#ifdef EE_PORT
                 AgeOfAI::Rebalance(this);
                 AgeOfAI::FoodPull(this);
+#endif
             }
         this->mNextAssignGatherersTime = inTime + 10000;
     }

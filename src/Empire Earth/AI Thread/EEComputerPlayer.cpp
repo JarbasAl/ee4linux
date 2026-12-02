@@ -33,7 +33,9 @@
 #include "ee/EEAIRandom.h"
 #include "ee/EEPlayer.h"
 #include "ee/EEComputerPlayer.h"
+#ifdef EE_PORT
 #include "AgeOfAI/AgeOfAI.h"
+#endif
 #include "ee/EEUnit.h"
 #include "ee/EEMap.h"
 #include "ee/RTSWorld.h"
@@ -205,8 +207,10 @@ void EEComputerPlayer::AddResource(long inIndex, long inAmount)
 {
     EEPlayer::AddResource(inIndex, inAmount);
     this->mCivilizationManager->mResourceManager->Spend(inIndex, inAmount);
+#ifdef EE_PORT
     if (AgeOfAI::EngineOf(this->mPlayerID) == AgeOfAI::kEngineAgeOfAI)
         AgeOfAI::OnIncome(this, inIndex, inAmount);
+#endif
 }
 
 // FUNCTION: EXE 0x42d1c7
@@ -4587,7 +4591,11 @@ void EEComputerPlayer::EnterEpoch(long inEpoch)
 {
     if (this->mTechnologies != NULL) {
         EETechTreeEpoch* theEpoch = dynamic_cast<EETechTreeEpoch*>(this->mTechnologies->Get(inEpoch));
+#ifdef EE_PORT
         if (theEpoch != NULL && !(AgeOfAI::EngineOf(this->mPlayerID) == AgeOfAI::kEngineAgeOfAI && AgeOfAI::EpochUpgrades(this, theEpoch)))
+#else
+        if (theEpoch != NULL)
+#endif
             theEpoch->ResearchKind(7, true);
     }
     this->ChooseFavoriteLandType();
@@ -5568,6 +5576,7 @@ void EEComputerPlayer::EpochMediaUnloaded(long inEpoch)
 // expansion timers and the manager updates; finally kills the units queued as stranded
 void EEComputerPlayer::Update(unsigned long inTime)
 {
+#ifdef EE_PORT
     AgeOfAI::ScenarioFlagScope theScenarioFlag(gWorld.mGameOptions.mIsScenarioGame, AgeOfAI::ClearsScenarioFlag(this->mPlayerID));
     if (AgeOfAI::EngineOf(this->mPlayerID) == AgeOfAI::kEngineAgeOfAI) {
         AgeOfAI::ApplySettings(this);
@@ -5585,6 +5594,7 @@ void EEComputerPlayer::Update(unsigned long inTime)
         AgeOfAI::MusterTick(this, inTime);
         AgeOfAI::OutdatedAttack(this, inTime);
     }
+#endif
     UWideString theUnused1;
     UWideString theUnused2;
     if (!this->mIsStarted) {

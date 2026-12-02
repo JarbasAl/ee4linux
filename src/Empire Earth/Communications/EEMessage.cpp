@@ -7106,7 +7106,8 @@ struct SelectionRest {
     size_t mNext;                           // the first one not packed yet
     const EEMSelectUnits* mMessage;         // the message that packed up to mNext
     bool mTake;                             // the next message packs the rest instead of picking
-} sSelectionRest = {std::vector<unsigned long>(), 0, NULL, false};
+    SelectionRest() : mNext(0), mMessage(NULL), mTake(false) {}
+} sSelectionRest;
 }
 
 // FUNCTION: EXE 0x4c5d7f

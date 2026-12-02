@@ -3,7 +3,9 @@
 // EEUC* subclass), the EEUC* inline dtors and slots emitted with their vtables (0x2362e3..0x23649e), more EEUnitClass
 // members and the EEFOFindNewTarget* functors to 0x23a5bf (EEUnitClassImprovement.cpp follows).
 // Range 0x22f272..0x23a5bf. Unit flags: the exe's module set.
+#ifdef EE_PORT
 #include "../AI Thread/AgeOfAI/AgeOfAI.h"
+#endif
 #include <windows.h>
 #include <stdio.h>
 #include <cstddef>
@@ -445,9 +447,11 @@ EEUnitClass::EEUnitClass(long inIsComplex, EEUnitClassRecord* inRecord, long inA
     this->mAreaEffectTemplates[2] = inRecord->mAreaEffectTemplate2;
     this->mAreaEffectTemplates[3] = inRecord->mAreaEffectTemplate3;
     // (the two layouts must agree on every target: the entries and the maximum level at the same offsets)
+#ifdef EE_PORT
     static_assert(offsetof(EEUnitClassImprovementTable, mEntries) == offsetof(EEUCUpgradeTable, mFactors)
         && offsetof(EEUnitClassImprovementTable, mMaxLevel) == offsetof(EEUCUpgradeTable, mMaxLevel)
         && sizeof(EEUnitClassImprovementEntry) == sizeof(EEUCUpgradeFactor), "improvement table layout");
+#endif
     EEUnitClassImprovementTable* theTable = reinterpret_cast<EEUnitClassImprovementTable*>(EEUCUpgradeTable::sTable[inRecord->mUpgradeTableIndex]);
     if (theTable != NULL)
         this->mImprovements = theTable;
@@ -1037,8 +1041,10 @@ void EEUnitClass::FireShot(EEComplexUnit* inUnit)
         inUnit->Fn1FEA22(UMFloatToLong(inUnit->mReloadTimer * 1.5f));
     EEUnit* theTarget;
     EEFindDropLocation(inUnit, &theTarget, &thePoint, NULL);
+#ifdef EE_PORT
     if (this->mProjectileClass != NULL && theTarget != NULL && !inUnit->mIsSpecialAttack)
         AgeOfAI::LeadShot(inUnit, theTarget, thePoint);
+#endif
     if (this->mProjectileClass == NULL) {
         if (inUnit->mStats->mRange > 1.0f && theTarget != NULL && !inUnit->mStats->mCanFireOverWalls &&
             EEIsLineToUnitBlocked(inUnit, theTarget, &theBlocker, &theBlockX, &theBlockY)) {

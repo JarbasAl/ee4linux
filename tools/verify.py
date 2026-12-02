@@ -88,8 +88,8 @@ def compile_candidate(src, flags, workdir):
     iflags, inc = include_paths(src)
     env = dict(os.environ, PATH=str(pkg / "Bin") + os.pathsep + os.environ["PATH"], INCLUDE=inc)
     obj = pathlib.Path(workdir) / "cand.obj"
-    cmd = [str(pkg / "Bin" / "CL.EXE"), "/nologo", "/c", *flags.split(), *DEFINES.split(), *iflags, f"/Fo{obj}",
-           str(src)]
+    cmd = [str(pkg / "Bin" / "CL.EXE"), "/nologo", "/c", *flags.split(), *DEFINES.split(), *iflags,
+           f"/FI{ROOT / 'include' / 'winsdk' / 'vc6_compat.h'}", f"/Fo{obj}", str(src)]
     r = subprocess.run(cmd, cwd=workdir, env=env, capture_output=True, text=True,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     out = (r.stdout + r.stderr).strip()
