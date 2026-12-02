@@ -4170,6 +4170,10 @@ void EEComplexUnit::AIStep()
         if (theResult == 2) {
             this->DropFinishedGoals(false);
             if (this->mGoalState != NULL) {
+                // The next goal's action may be one the unit's class has no script for (an attack ordered to a prophet):
+                // the unit then has no command and waits for its next order, as at the top
+                if (this->mCommand == NULL)
+                    return;
                 theCommand = NULL;
                 theResult = this->mCommand->Evaluate(this, theCommand);
             } else {
